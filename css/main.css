@@ -43,42 +43,53 @@ input,select,textarea{font-family:inherit;color:inherit}
 ::selection{background:var(--red);color:var(--bone)}
 :focus-visible{outline:2px solid var(--red-bright);outline-offset:2px}
 
-/* ambient animated background — slow drifting dark-red atmosphere behind all content.
-   Layer is exactly viewport-sized (inset:0) so it can never widen the page. */
+/* ambient background — "smoke room": an old gothic magazine coming to life.
+   Slow monochrome smoke, deep shadow wells, faint dark-red air, and shadows
+   that pass like clouds over a window. Layer is exactly viewport-sized
+   (inset:0) so it can never widen the page. All motion is background-position
+   only (no JS, no libraries); mobile steps the drift to save battery. */
 body::before{
   content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
   background:
-    radial-gradient(ellipse 55% 40% at 18% 12%, rgba(112,29,39,.13), transparent 60%),
-    radial-gradient(ellipse 45% 35% at 82% 88%, rgba(112,29,39,.10), transparent 55%),
-    radial-gradient(ellipse 70% 50% at 50% 55%, rgba(232,228,220,.028), transparent 60%);
-  background-size:135% 135%,135% 135%,120% 120%;
-  animation:ambientDrift 48s ease-in-out infinite alternate;
+    /* smoke puffs — dirty-white vapour, very faint */
+    radial-gradient(ellipse 42% 30% at 22% 28%, rgba(232,228,220,.055), transparent 62%),
+    radial-gradient(ellipse 38% 28% at 74% 62%, rgba(232,228,220,.045), transparent 60%),
+    radial-gradient(ellipse 30% 24% at 58% 18%, rgba(232,228,220,.035), transparent 58%),
+    /* deep shadow wells — corners sink darker for depth */
+    radial-gradient(ellipse 55% 42% at 82% 8%, rgba(0,0,0,.5), transparent 62%),
+    radial-gradient(ellipse 48% 38% at 10% 86%, rgba(0,0,0,.45), transparent 60%),
+    /* dark-red atmosphere — ember air, bottom-right & top-left */
+    radial-gradient(ellipse 46% 34% at 88% 92%, rgba(112,29,39,.12), transparent 58%),
+    radial-gradient(ellipse 40% 30% at 6% 6%, rgba(112,29,39,.09), transparent 55%);
+  background-size:150% 150%,160% 160%,140% 140%,150% 150%,150% 150%,135% 135%,135% 135%;
+  animation:smokeDrift 95s ease-in-out infinite alternate;
 }
-/* occasional faint analog scratches drifting over the glow */
+/* slow passing shadows — soft diagonal bands drifting like cloud shadow.
+   Pattern repeats every 930px, so the -930px loop is seamless. */
 body::before::after{
-  content:"";position:absolute;inset:0;opacity:.4;
-  background:repeating-linear-gradient(90deg,
-    transparent 0 141px, rgba(232,228,220,.030) 141px 142px,
-    transparent 142px 289px, rgba(232,228,220,.018) 289px 290px,
-    transparent 290px 431px, rgba(232,228,220,.026) 431px 432px);
-  animation:ambientScratch 11s steps(1,end) infinite;
+  content:"";position:absolute;inset:0;
+  background:repeating-linear-gradient(115deg,
+    transparent 0 330px, rgba(0,0,0,.16) 330px 540px,
+    transparent 540px 780px, rgba(0,0,0,.10) 780px 930px);
+  animation:shadowPass 160s linear infinite;
 }
-@keyframes ambientDrift{
-  from{background-position:0% 0%,100% 100%,50% 50%}
-  to{background-position:35% 25%,65% 75%,42% 58%}
+@keyframes smokeDrift{
+  from{background-position:0% 0%,100% 100%,50% 0%,100% 0%,0% 100%,100% 100%,0% 0%}
+  to{background-position:28% 18%,72% 82%,38% 22%,82% 14%,16% 84%,78% 80%,18% 16%}
 }
-@keyframes ambientScratch{
-  0%,91%{opacity:.35}92%{opacity:.7}93%{opacity:.22}95%{opacity:.6}96%,100%{opacity:.35}
+@keyframes shadowPass{
+  from{background-position:0 0}
+  to{background-position:-930px 0}
 }
 /* keep page content above the ambient layer */
 main,.site-footer,.announce{position:relative;z-index:1}
 
-/* film grain over everything — viewport-sized layer, position-jitter (no oversized fixed box) */
+/* print grain over everything — viewport-sized layer, slow position-jitter (no oversized fixed box) */
 body::after{
-  content:"";position:fixed;inset:0;z-index:2000;pointer-events:none;opacity:.055;
+  content:"";position:fixed;inset:0;z-index:2000;pointer-events:none;opacity:.045;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E");
   background-size:300px 300px;
-  animation:grainShift 1.8s steps(1,end) infinite;
+  animation:grainShift 2.6s steps(1,end) infinite;
 }
 @keyframes grainShift{
   0%{background-position:0 0}14%{background-position:47px 31px}28%{background-position:-38px 64px}
@@ -919,6 +930,9 @@ html.has-custom-cursor *:not(input):not(textarea):not(select){cursor:none!import
   .article-hero img{aspect-ratio:16/10}
   .campaign-hero{min-height:46svh}
   .cart-page-summary{max-width:none;margin-left:0}
+  /* mobile battery: step the smoke drift (few repaints) and freeze passing shadows */
+  body::before{animation-duration:130s;animation-timing-function:steps(16)}
+  body::before::after{animation:none;opacity:.7}
   .shop-toolbar{top:var(--header-h)}
   .toolbar-search{margin-left:0;max-width:none;flex-basis:100%}
   .pd-main img{aspect-ratio:4/4.2}
