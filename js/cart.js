@@ -103,6 +103,10 @@ function loadWishlist() {
 
 export const isWished = (id) => wishlist.has(id);
 
+export const wishlistCount = () => wishlist.size;
+
+export const getWishlistIds = () => [...wishlist];
+
 export function toggleWish(id) {
   if (wishlist.has(id)) wishlist.delete(id);
   else wishlist.add(id);

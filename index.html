@@ -43,6 +43,10 @@
     </nav>
 
     <div class="header-actions">
+      <a class="icon-btn" href="#/wishlist" aria-label="Wishlist">
+        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 20.7C6.4 17 3 13.7 3 9.9 3 7.2 5 5 7.6 5c1.7 0 3.4.9 4.4 2.4C13 5.9 14.7 5 16.4 5 19 5 21 7.2 21 9.9c0 3.8-3.4 7.1-9 10.8z"/></svg>
+        <span class="cart-count" id="wishCount" hidden>0</span>
+      </a>
       <button class="icon-btn" id="searchBtn" aria-label="Search" aria-expanded="false">
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
       </button>
@@ -72,6 +76,8 @@
   <a href="#/shop?cat=clothing">Clothing</a>
   <a href="#/shop?cat=jewelry">Jewelry</a>
   <a href="#/shop?cat=accessories">Accessories</a>
+  <a href="#/wishlist">Wishlist</a>
+  <a href="#/journal">Journal</a>
   <a href="#/" data-goto="manifesto">Manifesto</a>
   <p class="mm-foot">Est. 2026 — Wear your darkness.</p>
 </nav>
@@ -107,6 +113,8 @@
         <h3>The Brand</h3>
         <a href="#/" data-goto="manifesto">Manifesto</a>
         <a href="#/" data-goto="collections">Collections</a>
+        <a href="#/journal">The Underground Journal</a>
+        <a href="#/wishlist">Wishlist</a>
         <a href="#/" data-goto="newsletter">Join The Underground</a>
       </nav>
       <div class="footer-col">
@@ -138,6 +146,9 @@
   <div class="cart-drawer-body" id="cartDrawerBody"></div>
 </aside>
 </div>
+
+<div id="quickViewRoot"></div>
+<div class="page-transition" id="pageTransition" aria-hidden="true"></div>
 
 <div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
 

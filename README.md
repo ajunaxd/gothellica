@@ -33,11 +33,18 @@ js/
   cart.js             Cart + wishlist persistence (localStorage)
   ui.js               Product cards, cart drawer, toasts, reveals
   app.js              Router + header/search/menu wiring
+  cursor.js           Custom cursor (desktop pointers only)
+  journal.js          Journal article data (placeholder drafts)
+  quickview.js        Quick-view modal
   pages/
-    home.js           Hero, collections, featured, manifesto, newsletter
+    home.js           Hero, collections, featured, manifesto, journal, Instagram, newsletter
     shop.js           Catalogue: filter / search / sort
-    product.js        Product detail: gallery, sizes, customization
+    product.js        Product detail: gallery, sizes, customization review
     checkout.js       Checkout form + order summary (demo)
+    wishlist.js       Saved pieces page
+    cartpage.js       Full cart page
+    journal.js        Journal list + article pages
+    collection.js     Collection campaign pages
 ```
 
 ## Key features
@@ -54,7 +61,13 @@ js/
   point: POST the order payload to your backend / payment provider
   (Stripe, PayPal, …) there.
 - **Design:** Anton + Cormorant Garamond + Inter, film grain, torn-paper
-  manifesto, scanlines, photocopied (monochrome→colour hover) product imagery
+  manifesto, scanlines, photocopied (monochrome→colour hover) product imagery,
+  plus a slow ambient-glow background and analog page-transition flashes
+- **Phase 2:** custom cursor (fine-pointer only), quick-view modal, wishlist
+  page (`#/wishlist`), full cart page (`#/cart`), sold-out states, required
+  personalization with a live review line, editorial typography bands,
+  The Underground Journal (`#/journal`, `#/journal/:slug`), collection
+  campaign pages (`#/collection/:cat`), Instagram section, branded 404
 
 ## Adding products
 

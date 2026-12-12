@@ -218,7 +218,13 @@ export function bindCheckout() {
       $(`#co${firstBad[0].toUpperCase() + firstBad.slice(1)}`)?.focus();
       return;
     }
-    submitOrder(data);
+    // brief sealing state, then record the (demo) order
+    const btn = $("#placeOrderBtn");
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = "Sealing your order †";
+    }
+    setTimeout(() => submitOrder(data), 650);
   });
 }
 

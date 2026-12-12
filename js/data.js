@@ -128,6 +128,7 @@ export const PRODUCTS = [
     personalized: false,
     featured: false,
     badge: null,
+    soldOut: true,
     addedAt: "2026-08-02",
     sku: "GH-CL-005",
     sizes: CLOTHING_SIZES,
@@ -175,7 +176,7 @@ export const PRODUCTS = [
     addedAt: "2026-12-01",
     sku: "GH-JW-002",
     sizes: RING_SIZES,
-    images: [img("1605100804763-247f67b3557e"), img("1611591437281-460bfbe1220a")],
+    images: [img("1605100804763-247f67b3557e"), img("1599643478518-a784e5dc4c8f")],
     description:
       "A signet for people who sign nothing. The Sigil is engraved with our dagger mark and finished by hand — a small, cold seal of allegiance.",
     details: [
@@ -260,6 +261,7 @@ export const PRODUCTS = [
     personalized: false,
     featured: false,
     badge: null,
+    soldOut: true,
     addedAt: "2026-08-21",
     sku: "GH-AC-002",
     sizes: null,
@@ -351,3 +353,42 @@ export const relatedProducts = (product, count = 4) => {
 };
 
 export const money = (n) => `${CONFIG.currency}${Number(n).toFixed(2)}`;
+
+/* ---------- collection campaign pages (copy only — products/prices come from PRODUCTS) ---------- */
+export const COLLECTION_PAGES = {
+  clothing: {
+    id: "clothing",
+    num: "01",
+    title: "Clothing",
+    campaignTitle: "Uniforms for the Underground",
+    tagline: "Tees · Hoodies · Leather",
+    heroImage: img("1445205170230-053b83016050", 1800),
+    description:
+      "Heavyweight cotton, brushed fleece and vegetable-tanned leather — cut loose, printed by hand, released in small batches. Personalized tees are made to order with your own words in them.",
+    quote: "A uniform for the ones who hear a different frequency.",
+  },
+  jewelry: {
+    id: "jewelry",
+    num: "02",
+    title: "Jewelry",
+    campaignTitle: "Cast in the Dark",
+    tagline: "Steel · Silver · Sigils",
+    heroImage: img("1599643478518-a784e5dc4c8f", 1800),
+    description:
+      "Blackened steel chains, hand-engraved signets and oxidised clasps. Cast, darkened, then polished only where your hands will wear it — jewelry with weight, made to be questioned.",
+    quote: "A signet for people who sign nothing.",
+  },
+  accessories: {
+    id: "accessories",
+    num: "03",
+    title: "Accessories",
+    campaignTitle: "Carry the Darkness",
+    tagline: "Packs · Shades · Small rituals",
+    heroImage: img("1553062407-98eeb64c6a62", 1800),
+    description:
+      "Waxed canvas, acetate and full-grain leather for the everyday ritual — the pack, the cap, the watch, the engraved wallet. Small objects, carried daily, kept for years.",
+    quote: "Carries records, books of the dead, and everything you refuse to explain.",
+  },
+};
+
+export const getCollectionPage = (id) => COLLECTION_PAGES[id] || null;

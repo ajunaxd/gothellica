@@ -1,5 +1,7 @@
 /* GOTHELLICA — homepage */
-import { PRODUCTS } from "../data.js";
+import { PRODUCTS, getProduct } from "../data.js";
+import { JOURNAL } from "../journal.js";
+import { articleCard } from "./journal.js";
 import { $, productCard, escapeHtml } from "../ui.js";
 
 const heroImg =
@@ -90,7 +92,7 @@ export function renderHome() {
         </div>
         <div class="collections-grid">
           ${COLLECTIONS.map((c, i) => `
-            <a class="collection-tile rv rv-d${i + 1}" href="#/shop?cat=${c.cat}" aria-label="Shop ${c.title}">
+            <a class="collection-tile rv rv-d${i + 1}" href="#/collection/${c.cat}" aria-label="Enter the ${c.title} collection campaign">
               <img src="${c.img}" alt="${c.title} collection" loading="lazy">
               <span class="ct-num">${c.num}</span>
               <div class="ct-body">
@@ -100,6 +102,12 @@ export function renderHome() {
             </a>`).join("")}
         </div>
       </div>
+    </section>
+
+    <!-- ================= TYPOGRAPHY BAND ================= -->
+    <section class="typo-band" aria-label="Wear your own chaos">
+      <p class="typo-band-line rv">Wear your <em>own chaos.</em></p>
+      <p class="typo-band-sub rv rv-d1">— printed, cast &amp; stitched in small batches · never mass-made</p>
     </section>
 
     <!-- ================= FEATURED PRODUCTS ================= -->
@@ -143,6 +151,11 @@ export function renderHome() {
       </div>
     </div>
 
+    <!-- ================= TYPOGRAPHY BAND (outline) ================= -->
+    <section class="typo-band typo-band-outline" aria-label="Find your own darkness">
+      <p class="typo-band-line rv"><span class="tb-outline">Find your own</span> <em>darkness.</em></p>
+    </section>
+
     <!-- ================= PERSONALIZED SPLIT ================= -->
     <section class="section" style="padding-top:0">
       <div class="container">
@@ -166,6 +179,45 @@ export function renderHome() {
             <a class="btn btn-bone" href="#/shop?only=personalized">Make it yours</a>
           </div>
         </div>
+      </div>
+    </section>
+
+    <!-- ================= THE UNDERGROUND JOURNAL ================= -->
+    <section class="section" id="journal" style="border-top:1px solid var(--line)">
+      <div class="container">
+        <div class="section-head rv">
+          <div>
+            <p class="eyebrow"><span class="dagger">†</span> From the underground press</p>
+            <h2>The Underground <em>Journal</em></h2>
+          </div>
+          <a class="section-link" href="#/journal">All stories →</a>
+        </div>
+        <div class="journal-grid">
+          ${JOURNAL.slice(0, 3).map((a, i) => articleCard(a, `rv-d${i + 1}`)).join("")}
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= INSTAGRAM ================= -->
+    <section class="section" id="instagram" style="padding-top:0">
+      <div class="container">
+        <div class="section-head rv">
+          <div>
+            <p class="eyebrow"><span class="dagger">†</span> Instagram — @gothellica</p>
+            <h2>Follow the <em>underground.</em></h2>
+          </div>
+          <a class="section-link" href="https://www.instagram.com/" target="_blank" rel="noopener">@gothellica →</a>
+        </div>
+        <div class="insta-grid">
+          ${["requiem-tee", "black-mass-hoodie", "sigil-signet-ring", "gravewalker-backpack", "midnight-riding-jacket", "thorn-cross-necklace"]
+            .map((id) => getProduct(id))
+            .filter(Boolean)
+            .map((p) => `
+            <a class="insta-tile rv" href="https://www.instagram.com/" target="_blank" rel="noopener" aria-label="GOTHELLICA on Instagram — ${escapeHtml(p.shortName)}">
+              <img src="${p.images[0]}" alt="${escapeHtml(p.name)}" loading="lazy">
+            </a>`).join("")}
+        </div>
+        <p class="insta-note">Frames from the current drop — placeholder feed until the real archive lands. †</p>
       </div>
     </section>
 

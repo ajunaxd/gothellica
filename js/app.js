@@ -6,14 +6,20 @@
 
 import { $, $$ } from "./ui.js";
 import {
-  bindImageFallback, initReveal, updateCartBadge, renderCartDrawer,
-  openCart, closeCart, bindCartDrawer, handleCardActions, toast,
+  bindImageFallback, initReveal, updateCartBadge, updateWishBadge, renderCartDrawer,
+  openCart, closeCart, bindCartDrawer, handleCardActions, toast, notFoundHTML,
 } from "./ui.js";
 import { addItem } from "./cart.js";
 import { renderHome, bindNewsletter } from "./pages/home.js";
 import { renderShop, bindShop } from "./pages/shop.js";
 import { renderProduct, bindProduct } from "./pages/product.js";
 import { renderCheckout, bindCheckout } from "./pages/checkout.js";
+import { renderWishlist, bindWishlist } from "./pages/wishlist.js";
+import { renderCartPage, bindCartPage } from "./pages/cartpage.js";
+import { renderJournal, renderArticle } from "./pages/journal.js";
+import { renderCollection } from "./pages/collection.js";
+import { openQuickView, closeQuickView } from "./quickview.js";
+import { initCursor } from "./cursor.js";
 
 const app = $("#app");
 let pendingAnchor = null;
@@ -26,21 +32,34 @@ function parseHash() {
   return { segments, params, path: "/" + segments.join("/") };
 }
 
-function setActiveNav(route, params) {
+function setActiveNav(route, params, segments = []) {
   $$("[data-nav]").forEach((a) => {
     const key = a.dataset.nav;
     let active = false;
     if (key === "home") active = route === "home";
     else if (key === "shop") active = route === "shop" && !params.cat;
-    else active = route === "shop" && params.cat === key;
+    else active = (route === "shop" && params.cat === key) || (route === "collection" && segments[1] === key);
     a.classList.toggle("active", active);
   });
+}
+
+/* brief analog-static flash on route change (skipped on first load / reduced motion) */
+let firstRender = true;
+function flashTransition() {
+  if (firstRender) return;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const el = $("#pageTransition");
+  if (!el) return;
+  el.classList.remove("go");
+  void el.offsetWidth;
+  el.classList.add("go");
 }
 
 function render() {
   const { segments, params } = parseHash();
   closeMobileMenu();
   closeCart();
+  closeQuickView(false);
   closeSearch(false);
 
   let route = "home";
@@ -59,14 +78,36 @@ function render() {
     route = "checkout";
     html = renderCheckout();
     binder = bindCheckout;
-  } else {
+  } else if (segments[0] === "wishlist") {
+    route = "wishlist";
+    html = renderWishlist();
+    binder = bindWishlist;
+  } else if (segments[0] === "cart") {
+    route = "cart";
+    html = renderCartPage();
+    binder = bindCartPage;
+  } else if (segments[0] === "journal" && segments[1]) {
+    route = "journal-article";
+    html = renderArticle(segments[1]);
+  } else if (segments[0] === "journal") {
+    route = "journal";
+    html = renderJournal();
+  } else if (segments[0] === "collection" && segments[1]) {
+    route = "collection";
+    html = renderCollection(segments[1]);
+  } else if (segments.length === 0) {
     route = "home";
     html = renderHome();
     binder = bindNewsletter;
+  } else {
+    route = "404";
+    html = notFoundHTML();
   }
 
+  flashTransition();
+  firstRender = false;
   app.innerHTML = html;
-  setActiveNav(route, params);
+  setActiveNav(route, params, segments);
   binder?.();
   initReveal();
 
@@ -158,6 +199,13 @@ function bindGlobal() {
     }
     if (e.target.closest("#mobileMenu a")) closeMobileMenu();
 
+    const qvBtn = e.target.closest("[data-quickview]");
+    if (qvBtn) {
+      e.preventDefault();
+      openQuickView(qvBtn.dataset.quickview, qvBtn);
+      return;
+    }
+
     const handled = handleCardActions(e, (product) => {
       addItem(product, { qty: 1 });
       renderCartDrawer();
@@ -171,6 +219,7 @@ function bindGlobal() {
 
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
+      if ($("#quickViewRoot")?.innerHTML.trim()) { closeQuickView(); return; }
       closeCart();
       closeMobileMenu();
       closeSearch(false);
@@ -186,10 +235,12 @@ function bindGlobal() {
 
 /* ---------- boot ---------- */
 bindImageFallback();
+initCursor();
 bindHeader();
 bindCartDrawer();
 bindGlobal();
 updateCartBadge();
+updateWishBadge();
 renderCartDrawer();
 window.addEventListener("hashchange", render);
 render();

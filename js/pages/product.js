@@ -66,9 +66,10 @@ export function renderProduct(id) {
           </div>` : ""}
 
           ${p.personalized ? `
-          <div class="custom-box">
-            <label for="customInput">† Make it yours <em>— ${escapeHtml(p.customizationLabel || "your customization")}</em></label>
-            <textarea id="customInput" maxlength="120" placeholder="${escapeHtml(p.customizationPlaceholder || "Tell us what to put on it…")}" aria-describedby="customCount"></textarea>
+          <div class="custom-box" id="customBox">
+            <label for="customInput">† Make it yours <em>— ${escapeHtml(p.customizationLabel || "your customization")} · required</em></label>
+            <textarea id="customInput" maxlength="120" placeholder="${escapeHtml(p.customizationPlaceholder || "Tell us what to put on it…")}" aria-describedby="customCount customError"></textarea>
+            <p class="field-error" id="customError">Personalized pieces need your words — add a name, a word or a date first.</p>
             <p class="custom-count" id="customCount">0 / 120</p>
           </div>` : ""}
 
@@ -78,8 +79,10 @@ export function renderProduct(id) {
               <output id="qtyOut" aria-label="Quantity">1</output>
               <button type="button" id="qtyInc" aria-label="Increase quantity">+</button>
             </span>
-            <button type="button" class="btn btn-bone btn-add" id="addToCartBtn">Add to cart †</button>
+            <button type="button" class="btn btn-bone btn-add" id="addToCartBtn" ${p.soldOut ? "disabled" : ""}>${p.soldOut ? "Sold out †" : "Add to cart †"}</button>
           </div>
+
+          ${!p.soldOut ? `<p class="pd-review" id="pdReview" aria-live="polite"></p>` : `<p class="pd-review is-soldout-note">This piece has sold out — small batches retire. The next drop is coming.</p>`}
 
           <div class="pd-meta">
             <span><b>SKU</b> · ${escapeHtml(p.sku)}</span>
@@ -117,7 +120,7 @@ export function renderProduct(id) {
         <p class="sab-name">${escapeHtml(p.shortName)}</p>
         <p class="sab-price">${money(p.price)}</p>
       </div>
-      <button type="button" class="btn btn-bone btn-sm" id="stickyAddBtn">Add †</button>
+      <button type="button" class="btn btn-bone btn-sm" id="stickyAddBtn" ${p.soldOut ? "disabled" : ""}>${p.soldOut ? "Sold out †" : "Add †"}</button>
     </div>
 
     <section class="section" style="border-top:1px solid var(--line);padding-top:clamp(3.5rem,7vw,6rem)">
@@ -159,6 +162,22 @@ export function bindProduct(id) {
     });
   });
 
+  /* live review line — confirms size / qty / customization before adding */
+  const customInput = $("#customInput");
+  function updateReview() {
+    const el = $("#pdReview");
+    if (!el) return;
+    const parts = [];
+    if (needsSize) parts.push(selectedSize ? `Size ${selectedSize}` : "Size — not chosen");
+    parts.push(`Qty ${qty}`);
+    if (p.personalized) {
+      const txt = (customInput?.value || "").trim();
+      parts.push(txt ? `“${txt}”` : "Your words — not added yet");
+    }
+    el.textContent = `† Your ritual: ${parts.join(" · ")}`;
+    el.classList.toggle("is-ready", (!needsSize || selectedSize) && (!p.personalized || (customInput?.value || "").trim().length >= 2));
+  }
+
   /* size */
   $$(".size-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -169,22 +188,36 @@ export function bindProduct(id) {
       const chosen = $("#sizeChosen");
       if (chosen) chosen.textContent = selectedSize;
       $("#sizeError")?.classList.remove("show");
+      updateReview();
     });
   });
 
   /* qty */
   const qtyOut = $("#qtyOut");
-  $("#qtyInc")?.addEventListener("click", () => { qty = Math.min(99, qty + 1); if (qtyOut) qtyOut.textContent = String(qty); });
-  $("#qtyDec")?.addEventListener("click", () => { qty = Math.max(1, qty - 1); if (qtyOut) qtyOut.textContent = String(qty); });
+  $("#qtyInc")?.addEventListener("click", () => { qty = Math.min(99, qty + 1); if (qtyOut) qtyOut.textContent = String(qty); updateReview(); });
+  $("#qtyDec")?.addEventListener("click", () => { qty = Math.max(1, qty - 1); if (qtyOut) qtyOut.textContent = String(qty); updateReview(); });
 
-  /* customization counter */
-  const customInput = $("#customInput");
+  /* customization counter + review */
   customInput?.addEventListener("input", () => {
     const c = $("#customCount");
     if (c) c.textContent = `${customInput.value.length} / 120`;
+    if (customInput.value.trim().length >= 2) $("#customError")?.classList.remove("show");
+    updateReview();
   });
+  updateReview();
 
   function doAdd() {
+    if (p.soldOut) return;
+    if (p.personalized && (customInput?.value || "").trim().length < 2) {
+      const box = $("#customBox");
+      $("#customError")?.classList.add("show");
+      box?.classList.remove("shake");
+      void box?.offsetWidth;
+      box?.classList.add("shake");
+      box?.scrollIntoView({ behavior: "smooth", block: "center" });
+      customInput?.focus({ preventScroll: true });
+      return;
+    }
     if (needsSize && !selectedSize) {
       const field = $("#sizeField");
       $("#sizeError")?.classList.add("show");
